@@ -30,12 +30,10 @@ docker agent run agent.yaml
 
 > "Use the hello tool to greet me"
 
-### 4. Build & install the binary (in another terminal)
+### 4. Build the binary (in another terminal)
 
 ```bash
 ./build.sh
-export PATH="$PWD/bin:$PATH"
-which mcp-hello      # should succeed now
 ```
 
 ### 5. Try again in the running agent → **still fails** (BUG 🐛)
