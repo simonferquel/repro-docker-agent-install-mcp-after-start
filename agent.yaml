@@ -1,0 +1,30 @@
+#!/usr/bin/env docker agent run
+
+metadata:
+  author: repro
+  readme: |
+    Minimal repro for the "install MCP tool after agent start" issue.
+
+    The agent uses a local `mcp-hello` binary as an MCP stdio tool.
+    If the binary is not on PATH when docker-agent starts, the tool is
+    unavailable even after you build/install it — you must restart the agent.
+
+    ## Repro steps
+
+    1. Make sure `mcp-hello` is NOT on your PATH (don't run build.sh yet).
+    2. Start the agent:  `docker agent run agent.yaml`
+    3. Ask: "use the hello tool to greet me"  → expect failure / tool not found.
+    4. In another terminal: `./build.sh && export PATH="$PWD/bin:$PATH"`
+    5. Back in the agent, ask again → still fails (BUG).
+    6. Restart the agent → now it works (WORKAROUND).
+
+agents:
+  root:
+    model: anthropic/claude-sonnet-4-20250514
+    description: Minimal agent that uses the mcp-hello tool
+    instruction: |
+      You have access to a "hello" tool provided by the mcp-hello MCP server.
+      Use it to greet the user when asked.
+    toolsets:
+      - type: mcp
+        command: mcp-hello
